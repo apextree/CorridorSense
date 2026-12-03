@@ -40,7 +40,7 @@ export const CvInspector: React.FC<CvInspectorProps> = ({ record }) => {
           <div className="label">
             {audit.primary_defect} &middot; {audit.intervention_cost_tier}
           </div>
-          <h1 className="dossier-title" style={{ marginTop: 6 }}>
+          <h1 className="report-title" style={{ marginTop: 6 }}>
             {record.display_name}
           </h1>
         </div>
@@ -146,9 +146,9 @@ export const CvInspector: React.FC<CvInspectorProps> = ({ record }) => {
                     {vc.required_width_m.toFixed(2)}m
                   </span>
                 </span>
-                <div className="swiss-bar-track">
+                <div className="metric-bar-track">
                   <div
-                    className="swiss-bar-fill"
+                    className="metric-bar-fill"
                     style={{
                       width: `${pct}%`,
                       background: pass ? 'var(--ink)' : 'var(--accent)',

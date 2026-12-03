@@ -150,7 +150,6 @@ export default function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand-cell">
-            {/* Minimal Bauhaus Geometric Brand Mark */}
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
               <rect x="0" y="0" width="9" height="20" fill="#1A1A1A" />
               <circle cx="14.5" cy="5.5" r="4.5" fill="#E63946" />
@@ -264,8 +263,8 @@ export default function App() {
       {/* Main Content */}
       {records.length === 0 ? (
         <main className="poster-stage">
-          <div className="swiss-grid">
-            {/* Left 7 Columns: Asymmetric Poster Headline + Upload Module */}
+          <div className="layout-grid">
+            {/* Upload controls */}
             <div className="col-7 enter">
               <div className="label">
                 Municipal Street Corridor Telemetry &middot; Offline CV + Local SLM
@@ -315,35 +314,32 @@ export default function App() {
                       handleAuditSampleGallery();
                     }}
                   >
-                    Run South Asian Demo Batch
+                    Analyze Demo Photos
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* Right 5 Columns: Geometric Abstraction + System Specification */}
+            {/* Illustration and model list */}
             <div className="col-5 poster-geometry-panel enter enter-d1">
-              <div className="bauhaus-svg-frame">
+              <div className="illustration-frame">
                 <svg viewBox="0 0 400 400" width="100%" height="100%" aria-hidden="true">
-                  {/* Mathematical Grid Lines */}
                   <line x1="100" y1="0" x2="100" y2="400" stroke="#E5E5E0" strokeWidth="1" />
                   <line x1="200" y1="0" x2="200" y2="400" stroke="#E5E5E0" strokeWidth="1" />
                   <line x1="300" y1="0" x2="300" y2="400" stroke="#E5E5E0" strokeWidth="1" />
                   <line x1="0" y1="100" x2="400" y2="100" stroke="#E5E5E0" strokeWidth="1" />
                   <line x1="0" y1="200" x2="400" y2="200" stroke="#E5E5E0" strokeWidth="1" />
                   <line x1="0" y1="300" x2="400" y2="300" stroke="#E5E5E0" strokeWidth="1" />
-                  {/* Solid Bauhaus Forms */}
                   <rect x="0" y="200" width="200" height="200" fill="#1A1A1A" />
                   <circle cx="280" cy="140" r="110" fill="#E63946" />
                   <circle cx="200" cy="200" r="140" fill="none" stroke="#1A1A1A" strokeWidth="2" />
-                  {/* Müller-Brockmann Diagonal Tension */}
                   <line x1="0" y1="400" x2="400" y2="0" stroke="#1A1A1A" strokeWidth="2" />
                   <rect x="240" y="240" width="160" height="40" fill="#1A1A1A" />
                 </svg>
               </div>
 
               <div className="spec-list">
-                <div className="label">Perception &amp; Synthesis Stack</div>
+                <div className="label">Models</div>
                 <div className="spec-row">
                   <span>01 / Obstacles</span>
                   <span className="mono">YOLOv8n-seg</span>
@@ -383,7 +379,7 @@ export default function App() {
         />
       ) : (
         <main className="inspector-stage">
-          <div className="swiss-grid">
+          <div className="layout-grid">
             <aside className="col-3 index-rail">
               <div className="label">Audited Index ({records.length})</div>
               <div className="index-list">

@@ -466,7 +466,7 @@ def _render_bev_diagram(
     ambulance_pass: bool,
     show_obstacles: bool = True,
 ) -> np.ndarray:
-    """Render a crisp top-down CAD/engineering Metric BEV Clearance Diagram."""
+    """Render a top-down clearance diagram in meters."""
     scale = 4
     pad_top = 48
     pad_bottom = 44
@@ -620,7 +620,7 @@ def _render_depth_map(depth_m: np.ndarray) -> np.ndarray:
     vis = cv2.applyColorMap(d_norm.astype(np.uint8), cv2.COLORMAP_INFERNO)
 
     h, w = vis.shape[:2]
-    # Crisp metric depth legend bar at top-left
+    # Depth legend
     bar_w, bar_h = 180, 14
     x0, y0 = 14, 16
     cv2.rectangle(vis, (x0 - 6, y0 - 8), (x0 + bar_w + 10, y0 + bar_h + 24), (16, 16, 18), -1)
@@ -650,7 +650,7 @@ def analyze_corridor_geometric(
     rt = load_models()
     orig_h, orig_w = image_bgr.shape[:2]
 
-    # Standardize working resolution (max width 800px) for speed + crisp overlays
+    # Limit the working image width to 800 pixels.
     max_w = 800
     if orig_w > max_w:
         s = max_w / float(orig_w)
@@ -935,7 +935,7 @@ def analyze_corridor_geometric(
     )
 
     # ------------------------------------------------------------------
-    # Render 4 Crisp Engineering Diagnostic Visuals
+    # Render diagnostic overlays
     # ------------------------------------------------------------------
     composite = work_bgr.copy()
     # Translucent drivable carriageway overlay (clean teal-green)
@@ -1011,7 +1011,7 @@ def analyze_corridor_geometric(
             cv2.LINE_AA,
         )
 
-    # Crisp telemetry HUD strip at bottom of composite view
+    # Add measurements to the bottom of the composite view.
     hud_bar_h = 28
     hud_overlay = composite.copy()
     cv2.rectangle(hud_overlay, (0, h - hud_bar_h), (w, h), (14, 16, 20), -1)

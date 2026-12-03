@@ -17,15 +17,15 @@ export const ReportView: React.FC<ReportViewProps> = ({
   onInspect,
 }) => {
   return (
-    <div className="dossier-stage">
-      <div className="swiss-grid">
-        {/* Asymmetric Header */}
-        <div className="col-12 dossier-header enter">
+    <div className="report-stage">
+      <div className="layout-grid">
+        {/* Report header */}
+        <div className="col-12 report-header enter">
           <div className="label">
-            Municipal Street Audit Dossier &middot; {summary.total_corridors} Corridor(s)
+            Street audit &middot; {summary.total_corridors} Corridor(s)
             {elapsedS !== null ? ` · ${elapsedS.toFixed(1)}s` : ''}
           </div>
-          <h1 className="dossier-title">Corridor Navigability &amp; Surface Report</h1>
+          <h1 className="report-title">Corridor Navigability &amp; Surface Report</h1>
         </div>
 
         {/* 4-Module Proportional Metric Strip */}
@@ -119,16 +119,16 @@ export const ReportView: React.FC<ReportViewProps> = ({
           </table>
         </div>
 
-        {/* Per-Image Street Dossiers */}
+        {/* Individual street reports */}
         <div className="col-12 enter enter-d3">
           <div className="section-rule">
-            <span className="label">Individual Street Dossiers ({records.length})</span>
+            <span className="label">Street Reports ({records.length})</span>
             <span className="mono" style={{ fontSize: 11, color: 'var(--ink-secondary)' }}>
               ORDERED BY SEVERITY &amp; CLEARANCE DEFICIT
             </span>
           </div>
 
-          <div className="street-dossier-list">
+          <div className="street-report-list">
             {records.map((rec, index) => {
               const m = rec.metrics;
               const a = rec.audit;
@@ -143,7 +143,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
                   : 'PASSABLE';
 
               return (
-                <article key={rec.id} className="street-dossier">
+                <article key={rec.id} className="street-report">
                   <div className="street-photo-cell" onClick={() => onInspect(rec.id)}>
                     <img src={rec.images.composite} alt={rec.display_name} />
                   </div>
