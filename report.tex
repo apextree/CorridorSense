@@ -3,9 +3,9 @@
 \usepackage[hidelinks]{hyperref}
 
 \title{CorridorSense\\\large Street Clearance and Road Damage from Photos}
-\author{Anubhav Dhungana\\BSc Computer Science}
+\author{Anubhav Dhungana\\Submission for Dr. Bhandari's CS4337.002}
 \date{}
-\newcommand*{\submissionrepo}{} % Set to the published git.txstate.edu repository URL.
+\newcommand*{\submissionrepo}{https://github.com/apextree/CorridorSense}
 
 \begin{document}
 \maketitle
@@ -16,11 +16,13 @@ CorridorSense is a computer-vision workstation for reviewing street photos. It e
 
 \section{Introduction and Motivation}
 
-On narrow streets in Kathmandu, parked motorcycles and roadside activity can reduce the space available to an ambulance. A map can show where a street runs, but it cannot show how much room is free at the time of a photo. For a municipal team, the response depends on what limits access. Moving obstructions may restore enough clearance on one street, while another may remain too narrow even after clearing. Visible cracks and potholes raise a separate question about where to prioritize surface repairs.
+While growing up, I lived in a lot of different cities around Nepal. However, it was when I got to Kathmandu, the nation's capital and most populous city, that I realized how bad the road situations were. I wanted to build a tool that local municipalities can use to recognize the real problems that exist for reach road/street and then classify the problems into short time-horizon solution vs long time-horizon solution. This project serves at the first base for that ambition. This project, while it does lack direct online-maps-to-analysis support, allows for batch picture uploads for roads to detect the mission critical information about how they are bad. This involves obstacle detection, finding road damage, understanding if the road are paved or not and how wide the roads are (for safety vehicle passage).
 
-CorridorSense is a local application that analyzes one or more street photos. It combines road and obstacle segmentation with depth estimated from a single image to project the scene onto a top-down grid. From that grid, it estimates the current clear width ($W_{\min}$) and the width if all detected obstacles were removed ($W_{\mathrm{cleared}}$). The application compares both estimates with its ambulance width threshold of 2.10~m. It also marks visible road damage and reports a surface condition score from 0 to 100. Physical measurements would be needed to verify the width estimates.
+For a municipal team, the response depends on what limits access. Moving obstructions may restore enough clearance on one street, while another may remain too narrow even after clearing. Visible cracks and potholes raise a separate question about where to prioritize surface repairs.
 
-Kathmandu motivates the application, and the project uses labeled Indian road images from RDD2022~\cite{arya2022} as a regional proxy because it has no labeled Kathmandu dataset.
+CorridorSense can be used a local application that analyzes one or more street photos. It combines road and obstacle segmentation with depth estimated from a single image to project the scene onto a top-down grid. From that grid, it estimates the current clear width ($W_{\min}$) and the width if all detected obstacles were removed ($W_{\mathrm{cleared}}$). The application compares both estimates with its ambulance width threshold of 2.10~m. It also marks visible road damage and reports a surface condition score from 0 to 100. 
+
+Kathmandu was the reason for the application, but the project uses labeled Indian road images from RDD2022~\cite{arya2022} as a regional proxy because it has no labeled Kathmandu dataset.
 
 The application is intended for initial screening. Comparing current and cleared widths can help a reviewer decide which locations to inspect for obstructions and which appear constrained by the road layout. The separate surface score helps flag possible paving issues, since a street can have enough clearance and still have poor pavement.
 
@@ -30,14 +32,23 @@ The application is intended for initial screening. Comparing current and cleared
 The React interface sends uploaded photos to a local FastAPI backend. The backend runs four computer-vision stages for each image.
 
 \begin{enumerate}
-\item \textbf{Obstacle segmentation.} YOLOv8n-seg outlines objects such as parked vehicles and pedestrians so the system can mark occupied space.
-\item \textbf{Road segmentation.} SegFormer-B0 separates the drivable surface from sidewalks and other scene elements. The road mask also includes terrain near the bottom of the image to capture unpaved roads.
-\item \textbf{Width estimation.} Depth Anything V2 estimates metric depth from the photo. The pinhole camera model converts pixel position to lateral distance:
+
+\item \textbf{Obstacle segmentation}\par
+YOLOv8n-seg outlines objects such as parked vehicles and pedestrians so the system can mark occupied space.
+
+\item \textbf{Road segmentation}\par
+SegFormer-B0 separates the drivable surface from sidewalks and other scene elements. The road mask also includes terrain near the bottom of the image to capture unpaved roads.
+
+\item \textbf{Width estimation}\par
+Depth Anything V2 estimates metric depth from the photo. The pinhole camera model converts pixel position to lateral distance:
 \[
 X = \frac{(u-c_x)Z}{f_x}.
 \]
 Here $u$ is the horizontal pixel coordinate, $c_x$ is the image center, $Z$ is forward depth in meters, and $f_x$ is the focal length in pixels. The system derives $f_x$ from the horizontal field of view using the photo's 35~mm-equivalent focal length when available and a default of $65^\circ$ otherwise. It projects the road and obstacles into a top-down grid with 10~cm cells and finds the longest free span in each row. Both width estimates use the 15th percentile of these spans, with obstacle occupancy removed for the cleared estimate. An estimate below 2.10~m after clearing indicates a structural pinch in the estimated road envelope.
-\item \textbf{Surface assessment.} The fine-tuned YOLOv8n detects cracks and potholes in the full image. Its detections contribute to a 0--100 surface score alongside texture and unpaved-surface cues measured on visible road pixels.
+
+\item \textbf{Surface assessment}\par
+The fine-tuned YOLOv8n detects cracks and potholes in the full image. Its detections contribute to a 0--100 surface score alongside texture and unpaved-surface cues measured on visible road pixels.
+
 \end{enumerate}
 
 A local Qwen2.5-0.5B language model turns the computed findings into short reports. The application falls back to a template if generated text introduces unsupported numbers or reverses an ambulance pass/fail result in a per-image report. The vision models run with PyTorch, and the geometry and surface processing use NumPy, SciPy, and OpenCV.
@@ -65,11 +76,13 @@ Recall of 0.165 indicates that the detector missed many labeled defects. Mean av
 
 \section{Limitations}
 
-Width estimates have no tape-measured reference. Depth from one image and an assumed field of view can introduce errors, especially with unusual camera angles or heavy occlusion. Detector training ended while validation loss was still falling. The validation subset contained only five transverse-crack boxes, which gives little evidence about that class. The surface score is an internal pavement condition proxy. The demo uses real street images for qualitative inspection. It accepts a local gallery in \texttt{demo\_images/}, and the submission includes RDD2022 India photos as the default gallery. Performance on labeled Kathmandu streets remains unmeasured.
+Width estimates have no tape-measured reference. Depth from one image and an assumed field of view can introduce errors, especially with unusual camera angles or heavy occlusion. Detector training ended while validation loss was still falling. The validation subset contained only five transverse-crack boxes, which gives little evidence about that class. The surface score is an internal pavement condition proxy. The demo uses real street images for qualitative inspection. It accepts a local gallery, and the submission includes RDD2022 India photos as the default gallery. Performance on labeled Kathmandu streets remains unmeasured.
 
 \section{Conclusion and Future Work}
 
-The workstation runs the full photo audit locally, from image upload through the visual overlays and written report. The validation results support using damage boxes as review cues, with low recall limiting their value for ruling out defects. A follow-up evaluation should compare width estimates with tape measurements taken at the same locations as the photos, especially for cases near the ambulance threshold. A longer detector run, more labeled examples of rare cracks, and evaluation on the India test split would give a clearer picture of detector performance. Labeled Kathmandu images would then help assess performance in the intended setting.
+I built CorridorSense because I wanted local municipalities to have a practical way to look at a road and decide what needs attention first. The app takes a batch of street photos and estimates how much room an ambulance has, what is blocking the road, and where the surface may need repair. Those findings can help separate things a ward could address quickly, like parked vehicles blocking a lane, from problems that take longer, like a street that is still too narrow after clearing it. This project is a first step toward that goal. The damage detector still misses many defects, and I still need to check the width estimates against measurements taken on the street.
+
+I am going to Nepal this winter, and I plan to take photos and measure street widths myself in Kathmandu. I am currently figuring out the best way to take those photos and putting together a checklist so I can collect them consistently. I want to record where I stood, which way I faced, what was blocking the road, and exactly where I measured the clear width. That will let me compare the app's estimate with what I measured at the same spot, especially on streets where a small difference could change whether the app says an ambulance can pass.
 
 \ifx\submissionrepo\empty
 \else
