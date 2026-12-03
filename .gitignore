@@ -11,3 +11,4 @@ runs/
 frontend/node_modules/
 frontend/dist/
 .DS_Store
+/demo_images/

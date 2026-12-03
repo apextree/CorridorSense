@@ -35,6 +35,7 @@ from src.slm_reporter import (  # noqa: E402
 )
 from src.triage_agent import audit_single_corridor  # noqa: E402
 
+DEMO_DIR = APP_DIR / "demo_images"
 SAMPLE_DIR = APP_DIR / "sample_images"
 FRONTEND_DIST = APP_DIR / "frontend" / "dist"
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -55,12 +56,16 @@ app.add_middleware(
 
 
 def _list_sample_files() -> list[Path]:
-    if not SAMPLE_DIR.exists():
-        return []
-    return sorted(
-        [p for p in SAMPLE_DIR.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS],
-        key=lambda p: p.name.lower(),
-    )
+    for directory in (DEMO_DIR, SAMPLE_DIR):
+        if not directory.is_dir():
+            continue
+        images = sorted(
+            (p for p in directory.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS),
+            key=lambda p: p.name.lower(),
+        )
+        if images:
+            return images
+    return []
 
 
 def _pretty_name(filename: str) -> str:
@@ -177,7 +182,7 @@ def audit_sample_gallery(
 ) -> dict[str, Any]:
     files = _list_sample_files()
     if not files:
-        raise HTTPException(status_code=404, detail="No sample images found in sample_images/.")
+        raise HTTPException(status_code=404, detail="No images found in demo_images/ or sample_images/.")
 
     t_start = time.perf_counter()
     records = [

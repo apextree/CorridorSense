@@ -18,7 +18,7 @@ npm --prefix frontend run build
 
 On Windows PowerShell, run `py -3.12 -m venv .venv` and `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`, followed by the same two npm commands. Launch with `.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000`.
 
-Open [the workstation](http://127.0.0.1:8000). Select **Run Demo** to audit the bundled gallery or upload one **JPG, PNG, or WebP** street photo for a quicker first check. The first audit downloads SegFormer, Depth Anything V2, and Qwen from Hugging Face. The app caches them locally for subsequent runs. Both YOLO checkpoints are included and no API key or training is required. Inference runs on CPU or on Apple Silicon with MPS when available. Processing the full gallery can take longer than processing one photo.
+Open [the workstation](http://127.0.0.1:8000). Select **Run Demo** to audit the bundled RDD2022 gallery or upload one **JPG, PNG, or WebP** street photo for a quicker first check. Adding photos to `demo_images/` overrides the bundled gallery locally. The first audit downloads SegFormer, Depth Anything V2, and Qwen from Hugging Face. The app caches them locally for subsequent runs. Both YOLO checkpoints are included and no API key or training is required. Inference runs on CPU or on Apple Silicon with MPS when available. Processing the full gallery can take longer than processing one photo.
 
 After a successful first audit, you can run offline on macOS or Linux with `HF_HUB_OFFLINE=1 ./run_workstation.sh`.
 
@@ -39,7 +39,7 @@ The cleared width simulates removal of all detected obstacles. The main ambulanc
 - `backend/main.py` serves the app and the photo-audit API.
 - `src/geometric_cv.py` handles obstacle and road segmentation, depth projection, and surface scoring.
 - `src/triage_agent.py` and `src/slm_reporter.py` turn the CV outputs into structured findings and prose.
-- `models/` contains the two YOLO checkpoints. `sample_images/` contains the demo gallery.
+- `models/` contains the two YOLO checkpoints. `sample_images/` contains the bundled RDD2022 gallery, and `demo_images/` is an optional, Git-ignored local override.
 - `evaluation/india_validation.csv` contains the per-epoch validation log for the damage detector.
 
 ## Detector results
@@ -50,6 +50,6 @@ The bundled YOLOv8n damage detector was fine-tuned for 25 epochs on a random sub
 | ---: | ---: | ---: | ---: |
 | 0.495 | 0.165 | 0.183 | 0.075 |
 
-The held-out India test split was never evaluated. Five transverse-crack boxes appeared in validation. The [gallery notes](sample_images/README.md) describe which photos are dataset examples and which are generated.
+The held-out India test split was never evaluated. Five transverse-crack boxes appeared in validation. The demo gallery is for qualitative review and does not contribute to these scores.
 
 Data source: [RDD2022 paper by Arya et al.](https://arxiv.org/abs/2209.08538) and the [RDD2022 YOLO export](https://huggingface.co/datasets/dronefreak/RDD2022). See [Ultralytics licensing](https://www.ultralytics.com/license) for the YOLO model terms.

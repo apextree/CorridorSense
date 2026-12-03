@@ -65,7 +65,7 @@ Recall of 0.165 indicates that the detector missed many labeled defects. Mean av
 
 \section{Limitations}
 
-Width estimates have no tape-measured reference. Depth from one image and an assumed field of view can introduce errors, especially with unusual camera angles or heavy occlusion. Detector training ended while validation loss was still falling. The validation subset contained only five transverse-crack boxes, which gives little evidence about that class. The surface score is an internal pavement condition proxy. The \texttt{ward*.jpg} examples are AI-generated Kathmandu-style scenes for demonstration, and performance on labeled Kathmandu streets remains unmeasured.
+Width estimates have no tape-measured reference. Depth from one image and an assumed field of view can introduce errors, especially with unusual camera angles or heavy occlusion. Detector training ended while validation loss was still falling. The validation subset contained only five transverse-crack boxes, which gives little evidence about that class. The surface score is an internal pavement condition proxy. The demo uses real street images for qualitative inspection. It accepts a local gallery in \texttt{demo\_images/}, and the submission includes RDD2022 India photos as the default gallery. Performance on labeled Kathmandu streets remains unmeasured.
 
 \section{Conclusion and Future Work}
 
