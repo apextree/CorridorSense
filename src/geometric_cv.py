@@ -70,7 +70,7 @@ VEHICLE_PROFILES: list[dict[str, Any]] = [
     {"id": "fire_tender", "label": "Compact Fire Tender", "width_m": 2.50},
 ]
 
-# Crisp engineering BGR palette (flat, high-contrast, no neon slop)
+# BGR colors for diagnostic overlays.
 _CLASS_BGR: dict[str, tuple[int, int, int]] = {
     "motorcycle": (38, 166, 245),   # Amber-orange
     "bicycle": (56, 189, 248),      # Sky

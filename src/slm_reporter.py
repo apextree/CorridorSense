@@ -250,7 +250,7 @@ def generate_aggregated_batch_report(
         for r in records
     ]
 
-    # Deterministic priority bullets (always accurate & zero hallucination on names/numbers)
+    # Build priority bullets directly from the audit results.
     priority_actions: list[dict[str, str]] = []
     for r in records:
         m = r["metrics"]
