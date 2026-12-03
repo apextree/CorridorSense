@@ -1,0 +1,86 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\title{CorridorSense\\\large Street Clearance and Road Damage from Photos}
+\author{Anubhav Dhungana\\BSc Computer Science}
+\date{}
+\newcommand*{\submissionrepo}{} % Set to the published git.txstate.edu repository URL.
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+
+CorridorSense is a computer-vision workstation for reviewing street photos. It estimates how much room vehicles have, how that estimate changes when detected obstructions are removed, and where visible road damage occurs. The application shows the masks and top-down grid behind the measurements, alongside a per-photo report and a batch summary. The evaluation in this report covers the road-damage detector on Indian validation images. The street-clearance results are demonstrated through the application.
+
+\section{Introduction and Motivation}
+
+On narrow streets in Kathmandu, parked motorcycles and roadside activity can reduce the space available to an ambulance. A map can show where a street runs, but it cannot show how much room is free at the time of a photo. For a municipal team, the response depends on what limits access. Moving obstructions may restore enough clearance on one street, while another may remain too narrow even after clearing. Visible cracks and potholes raise a separate question about where to prioritize surface repairs.
+
+CorridorSense is a local application that analyzes one or more street photos. It combines road and obstacle segmentation with depth estimated from a single image to project the scene onto a top-down grid. From that grid, it estimates the current clear width ($W_{\min}$) and the width if all detected obstacles were removed ($W_{\mathrm{cleared}}$). The application compares both estimates with its ambulance width threshold of 2.10~m. It also marks visible road damage and reports a surface condition score from 0 to 100. Physical measurements would be needed to verify the width estimates.
+
+Kathmandu motivates the application, and the project uses labeled Indian road images from RDD2022~\cite{arya2022} as a regional proxy because it has no labeled Kathmandu dataset.
+
+The application is intended for initial screening. Comparing current and cleared widths can help a reviewer decide which locations to inspect for obstructions and which appear constrained by the road layout. The separate surface score helps flag possible paving issues, since a street can have enough clearance and still have poor pavement.
+
+\clearpage
+\section{Methodology}
+
+The React interface sends uploaded photos to a local FastAPI backend. The backend runs four computer-vision stages for each image.
+
+\begin{enumerate}
+\item \textbf{Obstacle segmentation.} YOLOv8n-seg outlines objects such as parked vehicles and pedestrians so the system can mark occupied space.
+\item \textbf{Road segmentation.} SegFormer-B0 separates the drivable surface from sidewalks and other scene elements. The road mask also includes terrain near the bottom of the image to capture unpaved roads.
+\item \textbf{Width estimation.} Depth Anything V2 estimates metric depth from the photo. The pinhole camera model converts pixel position to lateral distance:
+\[
+X = \frac{(u-c_x)Z}{f_x}.
+\]
+Here $u$ is the horizontal pixel coordinate, $c_x$ is the image center, $Z$ is forward depth in meters, and $f_x$ is the focal length in pixels. The system derives $f_x$ from the horizontal field of view using the photo's 35~mm-equivalent focal length when available and a default of $65^\circ$ otherwise. It projects the road and obstacles into a top-down grid with 10~cm cells and finds the longest free span in each row. Both width estimates use the 15th percentile of these spans, with obstacle occupancy removed for the cleared estimate. An estimate below 2.10~m after clearing indicates a structural pinch in the estimated road envelope.
+\item \textbf{Surface assessment.} The fine-tuned YOLOv8n detects cracks and potholes in the full image. Its detections contribute to a 0--100 surface score alongside texture and unpaved-surface cues measured on visible road pixels.
+\end{enumerate}
+
+A local Qwen2.5-0.5B language model turns the computed findings into short reports. The application falls back to a template if generated text introduces unsupported numbers or reverses an ambulance pass/fail result in a per-image report. The vision models run with PyTorch, and the geometry and surface processing use NumPy, SciPy, and OpenCV.
+
+\section{Experimental Setup}
+
+The detector started from COCO-pretrained YOLOv8n weights and was fine-tuned with Ultralytics on Apple Silicon using PyTorch MPS. The run used a 640-pixel input size, batches of 16, a cosine learning-rate schedule, and 25 epochs. The four RDD2022 classes are longitudinal cracks, transverse cracks, alligator cracks, and potholes. The YOLO export drops a fifth damage category, leaving empty labels on images whose only annotations belonged to that category. Training and validation used random subsets of 1,200 and 300 images drawn from the export's 5,368-image India training split and 1,172-image validation split, respectively. Validation was also used for checkpoint selection. The application bundles the selected checkpoint.
+
+\clearpage
+\section{Results}
+
+\begin{table}[h!]
+\centering
+\caption{Final-epoch detector results on the 300-image India validation subset.}
+\begin{tabular}{lrrrr}
+\hline
+Epoch & Precision & Recall & mAP@50 & mAP@50--95 \\
+\hline
+25 & 0.495 & 0.165 & 0.183 & 0.075 \\
+\hline
+\end{tabular}
+\end{table}
+
+Recall of 0.165 indicates that the detector missed many labeled defects. Mean average precision (mAP) summarizes precision and recall across confidence thresholds, averaged over classes. The @50 value requires a predicted box to overlap the labeled box by at least 0.50 intersection over union. The @50--95 value averages results across thresholds from 0.50 to 0.95, including stricter localization requirements. The table reports the final training epoch, and the repository includes the per-epoch validation log. The held-out India test split was never evaluated.
+
+\section{Limitations}
+
+Width estimates have no tape-measured reference. Depth from one image and an assumed field of view can introduce errors, especially with unusual camera angles or heavy occlusion. Detector training ended while validation loss was still falling. The validation subset contained only five transverse-crack boxes, which gives little evidence about that class. The surface score is an internal pavement condition proxy. The \texttt{ward*.jpg} examples are AI-generated Kathmandu-style scenes for demonstration, and performance on labeled Kathmandu streets remains unmeasured.
+
+\section{Conclusion and Future Work}
+
+The workstation runs the full photo audit locally, from image upload through the visual overlays and written report. The validation results support using damage boxes as review cues, with low recall limiting their value for ruling out defects. A follow-up evaluation should compare width estimates with tape measurements taken at the same locations as the photos, especially for cases near the ambulance threshold. A longer detector run, more labeled examples of rare cracks, and evaluation on the India test split would give a clearer picture of detector performance. Labeled Kathmandu images would then help assess performance in the intended setting.
+
+\ifx\submissionrepo\empty
+\else
+\noindent\textbf{Code repository}\quad\href{\submissionrepo}{CorridorSense source repository}
+\fi
+
+\begin{thebibliography}{1}
+\bibitem{arya2022}
+D. Arya et al.
+\newblock RDD2022: A multi-national image dataset for automatic road damage detection.
+\newblock \href{https://arxiv.org/abs/2209.08538}{arXiv:2209.08538}, 2022.
+\end{thebibliography}
+
+\end{document}

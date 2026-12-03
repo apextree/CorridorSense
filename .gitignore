@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+models/*
+datasets/
+runs/
+*.pt
+!models/rdd2022_yolov8.pt
+!models/yolov8n-seg.pt
+frontend/node_modules/
+frontend/dist/
+.DS_Store
