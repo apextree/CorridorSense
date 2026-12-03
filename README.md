@@ -1,5 +1,9 @@
 # CorridorSense
 
+On a narrow Kathmandu street, a row of parked motorcycles can determine whether an ambulance fits. CorridorSense estimates the open width from a street photo, then estimates it again with detected obstacles removed. A street that clears the 2.10 m threshold in the second estimate may be a candidate for parking enforcement. A street that stays narrow may need a different access plan.
+
+The app can review a batch of photos, mark visible cracks and potholes, and show the top-down view behind each width estimate. A reviewer can see what drove the result and decide which streets to inspect in person.
+
 ## How to run the app
 
 1. Install **Python 3.12** and **Node.js 22**.
