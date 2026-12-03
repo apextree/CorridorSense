@@ -22,6 +22,16 @@ Open [the workstation](http://127.0.0.1:8000). Select **Run Demo** to audit the 
 
 After a successful first audit, you can run offline on macOS or Linux with `HF_HUB_OFFLINE=1 ./run_workstation.sh`.
 
+## Share a temporary live demo
+
+After completing the local setup, install `cloudflared` on macOS with `brew install cloudflared`. Start the workstation with `CORRIDORSENSE_PUBLIC_DEMO=1 ./run_workstation.sh` to use the bundled RDD2022 photos. In a second terminal, run:
+
+```sh
+cloudflared tunnel --url http://127.0.0.1:8000 --allowed-mail reviewer@example.com
+```
+
+Replace `reviewer@example.com` with the reviewer's address. Share the printed `trycloudflare.com` URL for the demo session. It changes when the tunnel restarts and works while the workstation and tunnel are running. [Cloudflare Quick Tunnel documentation](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
+
 ## Inputs and outputs
 
 | Input or view | What it does |

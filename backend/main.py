@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import time
 import uuid
@@ -37,6 +38,7 @@ from src.triage_agent import audit_single_corridor  # noqa: E402
 
 DEMO_DIR = APP_DIR / "demo_images"
 SAMPLE_DIR = APP_DIR / "sample_images"
+PUBLIC_DEMO = os.getenv("CORRIDORSENSE_PUBLIC_DEMO") == "1"
 FRONTEND_DIST = APP_DIR / "frontend" / "dist"
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 
@@ -56,7 +58,8 @@ app.add_middleware(
 
 
 def _list_sample_files() -> list[Path]:
-    for directory in (DEMO_DIR, SAMPLE_DIR):
+    directories = (SAMPLE_DIR,) if PUBLIC_DEMO else (DEMO_DIR, SAMPLE_DIR)
+    for directory in directories:
         if not directory.is_dir():
             continue
         images = sorted(
@@ -242,12 +245,9 @@ async def audit_batch(
     }
 
 
-if FRONTEND_DIST.exists():
+if (FRONTEND_DIST / "index.html").is_file():
     app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
 
-    @app.get("/{full_path:path}")
-    def serve_spa(full_path: str) -> FileResponse:
-        candidate = FRONTEND_DIST / full_path
-        if candidate.is_file():
-            return FileResponse(candidate)
+    @app.get("/")
+    def serve_spa() -> FileResponse:
         return FileResponse(FRONTEND_DIST / "index.html")
